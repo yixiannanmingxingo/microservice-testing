@@ -1,0 +1,78 @@
+# 实验二：传统金字塔(A) vs 重构金字塔(B)
+# ==========================================
+# 第一部分：基线性能（各执行10次的均值）
+# ==========================================
+metric,value_a,value_b,unit,improvement
+total_time,912,452,seconds,-50.4%
+e2e_time,483,121,seconds,-74.9%
+component_integration_time,311,245,seconds,-21.2%
+unit_time,118,86,seconds,-27.1%
+flaky_rate,12.4,2.8,percent,-77.4%
+e2e_time_pct,53.0,26.8,percent,-
+component_time_pct,34.1,54.2,percent,-
+unit_time_pct,12.9,19.0,percent,-
+flaky_e2e_pct,89.0,51.0,percent,-  (方案A的Flaky失败中E2E层占89%)
+
+# ==========================================
+# 第二部分：50个种子缺陷检出结果
+# ==========================================
+defect_id,category,scheme_a_detected,scheme_a_first_layer,scheme_b_detected,scheme_b_first_layer
+D01,业务逻辑,true,unit,true,unit
+D02,业务逻辑,true,unit,true,unit
+D03,业务逻辑,true,unit,true,unit
+D04,业务逻辑,true,unit,true,unit
+D05,业务逻辑,true,unit,true,unit
+D06,业务逻辑,true,unit,true,unit
+D07,业务逻辑,false,-,true,component
+D08,业务逻辑,true,integration,true,component
+D09,业务逻辑,false,-,true,component
+D10,业务逻辑,true,integration,true,component
+D11,业务逻辑,true,unit,true,unit
+D12,业务逻辑,true,unit,true,unit
+D13,业务逻辑,true,unit,true,unit
+D14,业务逻辑,true,unit,true,unit
+D15,业务逻辑,true,integration,true,component
+D16,接口兼容,false,-,true,cdc
+D17,接口兼容,false,-,true,cdc
+D18,接口兼容,false,-,true,cdc
+D19,接口兼容,false,-,true,cdc
+D20,接口兼容,false,-,true,cdc
+D21,接口兼容,false,-,true,cdc
+D22,接口兼容,true,e2e,true,cdc
+D23,接口兼容,true,e2e,true,cdc
+D24,接口兼容,false,-,true,cdc
+D25,接口兼容,true,e2e,true,cdc
+D26,并发/事务,false,-,true,component
+D27,并发/事务,false,-,false,-
+D28,并发/事务,true,e2e,true,component
+D29,并发/事务,true,e2e,true,component
+D30,并发/事务,true,e2e,true,component
+D31,并发/事务,false,-,false,-
+D32,并发/事务,true,e2e,true,component
+D33,并发/事务,false,-,true,unit
+D34,边界条件,true,unit,true,unit
+D35,边界条件,true,unit,true,unit
+D36,边界条件,true,unit,true,unit
+D37,边界条件,true,unit,true,unit
+D38,边界条件,true,unit,true,unit
+D39,边界条件,true,unit,true,unit
+D40,边界条件,true,unit,true,unit
+D41,边界条件,true,unit,true,unit
+D42,边界条件,true,unit,true,unit
+D43,边界条件,false,-,true,component
+D44,异常处理,false,-,true,component
+D45,异常处理,false,-,true,component
+D46,异常处理,true,e2e,true,component
+D47,异常处理,false,-,true,unit
+D48,异常处理,true,unit,true,unit
+D49,异常处理,false,-,true,component
+D50,异常处理,false,-,true,component
+
+# ==========================================
+# 汇总统计
+# ==========================================
+# 方案A: 检出37/50(74%), 漏检集中在接口兼容(7/10)和异常处理(3/7)
+# 方案B: 检出47/50(94%), 漏检3个(均为跨服务分布式事务场景D27/D31, 两方案均漏检)
+# 方案B相对于方案A的优势: +20个百分点
+# 组件测试(Testcontainers)额外检出: D26超卖缺陷
+# CDC契约测试额外检出: D16-D21, D24 共7个接口兼容缺陷

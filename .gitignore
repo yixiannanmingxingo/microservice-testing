@@ -1,0 +1,8 @@
+# 微服务测试实验 — Git 忽略规则
+target/
+*.class
+*.jar
+*.log
+.idea/
+*.iml
+.vscode/

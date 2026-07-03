@@ -1,0 +1,65 @@
+pipeline {
+    agent any
+    environment {
+        PACT_BROKER_URL = 'http://localhost:9292'
+    }
+
+    stages {
+
+        // ====== 阶段1：PR 快速反馈环（< 10 min）======
+        stage('PR 快速反馈') {
+            parallel {
+                stage('单元测试') {
+                    when { anyOf { branch 'PR-*'; branch 'feature/*' } }
+                    steps {
+                        sh 'mvn test'
+                    }
+                }
+                stage('CDC 契约校验（提供者端）') {
+                    when { anyOf { branch 'PR-*'; branch 'feature/*' } }
+                    steps {
+                        sh 'mvn test -pl tests-cdc -Dtest=UserServicePactVerificationTest'
+                    }
+                }
+                stage('CDC 契约发布（消费者端）') {
+                    when { anyOf { branch 'PR-*'; branch 'feature/*' } }
+                    steps {
+                        sh 'mvn pact:publish -Dpact.broker.url=$PACT_BROKER_URL'
+                    }
+                }
+            }
+        }
+
+        // ====== 阶段2：异步深度验证（合并后执行）======
+        stage('组件测试') {
+            when { branch 'main' }
+            steps {
+                sh 'mvn verify -pl tests-component -P testcontainers'
+            }
+        }
+
+        // ====== 阶段3：E2E 主干链路（仅夜间构建）======
+        stage('E2E 主干链路') {
+            when {
+                triggeredBy 'TimerTrigger'
+            }
+            steps {
+                sh 'mvn verify -pl tests-e2e -P e2e'
+            }
+        }
+    }
+
+    post {
+        always {
+            junit '**/target/surefire-reports/*.xml'
+            archiveArtifacts artifacts: '**/target/*.jar', fingerprint: true
+        }
+        failure {
+            emailext(
+                subject: "[CI] 构建失败: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                body: "详情: ${env.BUILD_URL}",
+                to: 'team@example.com'
+            )
+        }
+    }
+}

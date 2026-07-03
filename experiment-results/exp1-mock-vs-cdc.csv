@@ -1,0 +1,17 @@
+# 实验一：CDC vs Mock 缺陷检出对比
+# 说明：每缺陷重复3次，consensus为多数结果，ground_truth为生产环境真实E2E调用结果
+defect_id,defect_type,mock_run1,mock_run2,mock_run3,mock_consensus,cdc_run1,cdc_run2,cdc_run3,cdc_consensus,ground_truth,e2e_http_code,cdc_intercept_stage
+B1,字段删除,pass,pass,pass,假阴性,fail,fail,fail,检出,NullPointerException,500,PR
+B2,字段重命名,pass,pass,pass,假阴性,fail,fail,fail,检出,NullPointerException,500,PR
+B3,类型变更,pass,pass,pass,假阴性,fail,fail,fail,检出,DeserializationException,500,PR
+B4,必填字段新增,pass,pass,pass,假阴性,fail,fail,fail,检出,400 Bad Request,400,CI
+B5,响应结构重构,pass,pass,pass,假阴性,fail,fail,fail,检出,JsonParseException,500,PR
+B6,枚举值变更,pass,pass,pass,假阴性,fail,fail,fail,检出,UnknownEnumValueException,500,PR
+B7,状态码变更,fail,fail,fail,检出,fail,fail,fail,检出,UnexpectedStatusCode(201),500,PR
+B8,Content-Type变更,fail,fail,fail,检出,fail,fail,fail,检出,UnsupportedMediaType(415),415,PR
+B9,URL路径变更,fail,fail,fail,检出,fail,fail,fail,检出,404 Not Found,404,PR
+B10,响应格式包裹,pass,pass,pass,假阴性,fail,fail,fail,检出,JsonStructureMismatch,500,PR
+# 汇总
+# Mock检出率: 30%(3/10), 假阴性率: 70%(7/10)
+# CDC检出率: 100%(10/10), 假阴性率: 0%
+# CDC拦截阶段分布: PR阶段90%(9/10), CI阶段10%(1/10)
